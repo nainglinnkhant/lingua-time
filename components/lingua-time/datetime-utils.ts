@@ -1,12 +1,13 @@
 import * as chrono from "chrono-node"
-import { format } from "date-fns"
+import { format, isValid } from "date-fns"
 
 export function generateDateString(date: Date) {
   return format(date, "MMM do yyyy, hh:mm a")
 }
 
 export function generateDate(date: string) {
-  return chrono.parseDate(date)
+  const result = chrono.parseDate(date)
+  return isValid(result) ? result : null
 }
 
 const dateFormatRegex =
