@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react"
-import * as chrono from "chrono-node"
 import { CalendarDays } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -33,21 +32,14 @@ function generateSuggestions(
   inputValue: string,
   suggestion: Suggestion | null
 ): Suggestion[] {
-  if (!inputValue.length) {
-    return defaultSuggestions.map((suggestion) => ({
-      date: generateDate(suggestion),
-      inputString: suggestion,
-    }))
-  }
-
   const filteredDefaultSuggestions = defaultSuggestions.filter((suggestion) =>
     suggestion.toLowerCase().includes(inputValue.toLowerCase())
   )
   if (filteredDefaultSuggestions.length) {
-    return filteredDefaultSuggestions.map((suggestion) => ({
-      date: generateDate(suggestion),
-      inputString: suggestion,
-    }))
+    return filteredDefaultSuggestions.flatMap((inputString) => {
+      const date = generateDate(inputString)
+      return date ? [{ date, inputString }] : []
+    })
   }
 
   return [suggestion].filter((suggestion) => suggestion !== null)
@@ -83,7 +75,7 @@ export const DateTimePicker = forwardRef<HTMLInputElement, DateTimePickerProps>(
       setInputValue(e.target.value)
       setIsOpen(true)
       setSelectedIndex(0)
-      const result = chrono.parseDate(e.target.value)
+      const result = generateDate(e.target.value)
       if (result) {
         setSuggestion({ date: result, inputString: e.target.value })
       } else {
